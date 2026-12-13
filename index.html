@@ -1361,6 +1361,99 @@
       .dashboard-metric-note { font-size:8px !important; }
       .contracts-page-title { font-size:19px !important; }
     }
+
+    /* =====================================================================
+       YUSRA V3 — новый дизайн (только оформление, логика не затронута)
+       ===================================================================== */
+    :root{
+      --v3-bg:#eef2f7; --v3-card:#ffffff; --v3-line:#e3e9f2; --v3-ink:#0b1b33; --v3-mute:#5b6b83;
+      --v3-brand:#1d4ed8; --v3-brand2:#0ea5a4; --v3-nav:#0b1b33; --v3-nav2:#12294d;
+      --v3-ok:#16a34a; --v3-warn:#f59e0b; --v3-bad:#dc2626;
+      --v3-r:18px; --v3-shadow:0 1px 2px rgba(11,27,51,.05),0 10px 30px -12px rgba(11,27,51,.16);
+    }
+    html{ font-size:15px; }
+    body{
+      font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif !important;
+      background:linear-gradient(180deg,#e8eef7 0,#f4f7fb 340px) fixed !important; color:var(--v3-ink) !important;
+      -webkit-font-smoothing:antialiased; letter-spacing:.005em;
+    }
+    h1,h2,h3{ letter-spacing:-.01em; }
+
+    /* --- верхняя панель --- */
+    .yusra-topbar{ background:rgba(255,255,255,.88) !important; border-bottom:1px solid var(--v3-line) !important;
+      box-shadow:0 8px 28px -14px rgba(11,27,51,.28) !important; }
+    .yusra-brand-name{ font-weight:900 !important; letter-spacing:.14em !important;
+      background:linear-gradient(90deg,var(--v3-brand),var(--v3-brand2)); -webkit-background-clip:text; background-clip:text; color:transparent !important; }
+    .yusra-brand-caption{ color:var(--v3-mute) !important; }
+    .menu-toggle{ border-radius:12px !important; background:var(--v3-nav) !important; color:#fff !important; border:0 !important; }
+    .yusra-search{ background:#f1f5fa !important; border:1px solid var(--v3-line) !important; border-radius:14px !important; }
+    .yusra-search:focus-within{ background:#fff !important; border-color:var(--v3-brand) !important; box-shadow:0 0 0 4px rgba(29,78,216,.12) !important; }
+    .yusra-data-actions{ background:#f1f5fa !important; border-radius:12px !important; }
+    .yusra-primary-action button{ border:0 !important; border-radius:13px !important; font-weight:800 !important; padding:10px 16px !important;
+      color:#fff !important; background:linear-gradient(135deg,var(--v3-brand),#2563eb 55%,var(--v3-brand2)) !important;
+      box-shadow:0 10px 22px -10px rgba(29,78,216,.7) !important; transition:transform .15s,box-shadow .15s; }
+    .yusra-primary-action button:hover{ transform:translateY(-1px); box-shadow:0 14px 26px -10px rgba(29,78,216,.8) !important; }
+
+    /* --- боковое меню --- */
+    #appSidebar{ background:linear-gradient(180deg,var(--v3-nav) 0,var(--v3-nav2) 100%) !important; border:0 !important;
+      box-shadow:24px 0 60px -20px rgba(11,27,51,.55) !important; }
+    #appSidebar .sidebar-title{ color:#7f93b3 !important; font-size:.68rem !important; font-weight:800 !important; letter-spacing:.16em !important;
+      text-transform:uppercase; margin:16px 8px 6px !important; }
+    #appSidebar .tab-btn{ background:transparent !important; color:#d6e0f0 !important; border:0 !important; border-radius:12px !important;
+      font-weight:600 !important; padding:11px 14px !important; transition:background .15s,color .15s; }
+    #appSidebar .tab-btn:hover{ background:rgba(255,255,255,.09) !important; color:#fff !important; }
+    #appSidebar .tab-btn.active{ background:linear-gradient(135deg,#2563eb,#0ea5a4) !important; color:#fff !important;
+      box-shadow:0 10px 22px -10px rgba(14,165,164,.9) !important; }
+    #appSidebar .sidebar-close{ color:#fff !important; }
+
+    /* --- карточки и блоки --- */
+    .dashboard-card,.dashboard-section,.dashboard-metric,.dashboard-installment,.dashboard-big-box,
+    .contracts-toolbar,.contracts-table-shell,.client-card,.fieldwork-card,.fieldwork-stat,.contract-mobile-card,
+    .schedule-contract-list,.bg-white.rounded-lg,.bg-white.rounded-xl,.bg-white.rounded-2xl{
+      background:var(--v3-card) !important; border:1px solid var(--v3-line) !important; border-radius:var(--v3-r) !important;
+      box-shadow:var(--v3-shadow) !important; }
+    .dashboard-hero{ border-radius:22px !important; background:linear-gradient(135deg,#0b1b33 0,#17408f 55%,#0ea5a4 130%) !important; color:#fff !important;
+      box-shadow:0 24px 50px -24px rgba(11,27,51,.7) !important; }
+    .dashboard-hero *{ color:inherit; }
+    .dashboard-metric-value,.dashboard-big-value{ font-weight:900 !important; letter-spacing:-.02em; font-variant-numeric:tabular-nums; }
+    .dashboard-metric-label,.dashboard-big-label,.dashboard-section-sub{ color:var(--v3-mute) !important; }
+    .dashboard-section-title{ font-weight:800 !important; }
+    .dashboard-section-head{ border-bottom:1px solid var(--v3-line) !important; }
+    .dashboard-row{ border-color:#eef2f8 !important; }
+    .dashboard-row:hover{ background:#f5f8fd !important; }
+    .dashboard-quick-btn{ border-radius:14px !important; font-weight:700 !important; }
+
+    /* --- таблицы --- */
+    table{ border-collapse:separate !important; border-spacing:0; }
+    thead th{ background:#0f2547 !important; color:#eaf1ff !important; font-weight:700 !important; font-size:.72rem !important;
+      letter-spacing:.06em; text-transform:uppercase; border-color:#1d3a6b !important; position:sticky; top:0; z-index:2; }
+    tbody td{ border-color:#eaeff6 !important; }
+    tbody tr:hover td{ filter:brightness(.97); }
+    .contracts-table-shell,.overflow-x-auto{ border-radius:var(--v3-r); }
+
+    /* --- кнопки и поля --- */
+    button{ font-family:inherit; }
+    .bg-blue-600,.bg-blue-500,.bg-indigo-600{ background:linear-gradient(135deg,#1d4ed8,#2563eb) !important; border-radius:12px !important;
+      box-shadow:0 8px 18px -10px rgba(29,78,216,.8); }
+    .bg-green-600,.bg-green-500,.bg-emerald-600{ background:linear-gradient(135deg,#15803d,#16a34a) !important; border-radius:12px !important; }
+    .bg-red-600,.bg-red-500{ background:linear-gradient(135deg,#b91c1c,#dc2626) !important; border-radius:12px !important; }
+    .rounded,.rounded-lg{ border-radius:12px !important; }
+    input[type=text],input[type=number],input[type=date],input[type=tel],input[type=search],input:not([type]),select,textarea{
+      border:1px solid #d5deea !important; border-radius:12px !important; background:#fff; padding-top:.5rem; padding-bottom:.5rem;
+      transition:border-color .15s,box-shadow .15s; }
+    input:focus,select:focus,textarea:focus{ outline:none !important; border-color:var(--v3-brand) !important; box-shadow:0 0 0 4px rgba(29,78,216,.14) !important; }
+
+    /* --- модальные окна --- */
+    .fixed.inset-0{ backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); background:rgba(11,27,51,.55) !important; }
+    .fixed.inset-0 > div{ border-radius:22px !important; box-shadow:0 40px 90px -30px rgba(11,27,51,.65) !important; }
+
+    /* --- списки клиентов, статусы --- */
+    .client-item{ border-radius:14px; }
+    .client-item:hover{ background:#f5f8fd; }
+    .month-status{ border-radius:999px !important; padding:3px 10px !important; }
+    .sync-indicator{ border-radius:999px !important; font-weight:700; }
+    ::-webkit-scrollbar{ width:10px; height:10px; } ::-webkit-scrollbar-thumb{ background:#c3cfe0; border-radius:10px; border:2px solid transparent; background-clip:padding-box; }
+    #loadingScreen{ background:linear-gradient(135deg,#0b1b33,#17408f) !important; }
 </style>
 </head>
 <body class="bg-slate-100 text-gray-800 text-xs min-h-screen">
@@ -1402,7 +1495,7 @@
           <input type="file" id="importFile" onchange="importData(event)" class="hidden" accept=".json">
           <button type="button" onclick="document.getElementById('importFile').click()" title="Загрузить резервную копию (JSON)" aria-label="Загрузить резервную копию JSON">⇧</button>
           <input type="file" id="importExcelFile" onchange="importExcelData(event)" class="hidden" accept=".xlsx,.xlsm">
-          <button type="button" onclick="document.getElementById('importExcelFile').click()" title="Загрузить договоры из Excel (лист «Договоры»)" aria-label="Загрузить из Excel" style="width:40px;font-size:11px">XLS</button>
+          <button type="button" onclick="document.getElementById('importExcelFile').click()" title="Загрузить данные из Excel (Договоры, Учет, Взяли, вложения)" aria-label="Загрузить из Excel" style="width:40px;font-size:11px">XLS</button>
         </div>
       </div>
 
@@ -6600,6 +6693,56 @@
       return { contracts, problems };
     }
 
+    // Лист «Учет»: 1 дата, 2 приход, 3 расход, 4 примечание, 5 счёт (данные со строки 5)
+    function xlsxRowsToAccounting(rows) {
+      const items = [];
+      for (let i = 4; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const date = xlsxToIsoDate(r[1]);
+        if (!date) continue;
+        const income = xlsxNum(r[2]), expense = xlsxNum(r[3]);
+        if (!income && !expense) continue;
+        items.push({
+          id: 'xl_acc_' + (i + 1),
+          date, income, expense,
+          note: xlsxText(r[4]) || '—',
+          account: xlsxText(r[5]) || '—',
+          createdAt: Date.parse(date) || 0
+        });
+      }
+      return items;
+    }
+    // Лист «Взяли»: 2 взяли, 3 описание, 4 положили, 5 описание (со строки 2)
+    function xlsxRowsToTaken(rows) {
+      const items = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const takenAmount = xlsxNum(r[2]), putAmount = xlsxNum(r[4]);
+        if (!takenAmount && !putAmount) continue;
+        items.push({ id: 'xl_taken_' + (i + 1), takenAmount, takenDesc: xlsxText(r[3]), putAmount, putDesc: xlsxText(r[5]), createdAt: i });
+      }
+      return items;
+    }
+    // Лист «И»: блок месяца — строка с датой в колонке 4 и «Прибыль» в колонке 10; строка владельца («мой») — через 4 строки.
+    function xlsxRowsToOwnerInvest(rows) {
+      const months = [];
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i] || [];
+        if (String(r[10]).trim() !== 'Прибыль') continue;
+        const iso = xlsxToIsoDate(r[4]);
+        if (!iso) continue;
+        for (let k = i + 1; k <= i + 8 && k < rows.length; k++) {
+          if (String((rows[k] || [])[3]).trim().toLowerCase() === 'мой') {
+            const o = rows[k];
+            const invested = xlsxNum(o[5]) > 1 ? xlsxNum(o[5]) : 0, dividends = xlsxNum(o[6]), withdrawn = xlsxNum(o[8]);
+            if (invested || dividends || withdrawn) months.push({ year: Number(iso.slice(0, 4)), month: Number(iso.slice(5, 7)), invested, dividends, withdrawn });
+            break;
+          }
+        }
+      }
+      return months;
+    }
+
     window.importExcelData = function(e) {
       const file = e.target.files[0];
       e.target.value = '';
@@ -6608,32 +6751,54 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', sheets: 'Договоры' });
-          const ws = wb.Sheets && wb.Sheets['Договоры'];
-          if (!ws) { alert('В файле нет листа «Договоры».'); return; }
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
-          const { contracts, problems } = xlsxRowsToContracts(rows);
-          if (!contracts.length) { alert('В листе «Договоры» не найдено ни одного договора.'); return; }
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array', sheets: ['Договоры', 'Учет', 'Взяли', 'И'] });
+          const grid = (name) => wb.Sheets && wb.Sheets[name] ? XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, raw: true, defval: '' }) : null;
+          const gContracts = grid('Договоры');
+          if (!gContracts) { alert('В файле нет листа «Договоры».'); return; }
+          const { contracts, problems } = xlsxRowsToContracts(gContracts);
+          const gAcc = grid('Учет'), gTaken = grid('Взяли'), gInv = grid('И');
+          const acc = gAcc ? xlsxRowsToAccounting(gAcc) : null;
+          const taken = gTaken ? xlsxRowsToTaken(gTaken) : null;
+          const invest = gInv ? xlsxRowsToOwnerInvest(gInv) : null;
+          if (!contracts.length && !(acc && acc.length)) { alert('В файле не найдено данных для загрузки.'); return; }
+
           const byNum = new Map(allContracts.map((c, i) => [Number(c.contractNum), i]));
           const upd = contracts.filter(c => byNum.has(c.contractNum)).length;
-          const msg = `Найдено договоров в Excel: ${contracts.length}.\nОбновится существующих (по номеру): ${upd}, добавится новых: ${contracts.length - upd}.\n` +
-            `Договоры, которых нет в Excel, и фото паспортов останутся. Взносы по загружаемым договорам заменятся данными из Excel.` +
-            (problems.length ? `\n\nПропущено/замечаний: ${problems.length}\n` + problems.slice(0, 8).join('\n') : '') +
-            `\n\nПродолжить?`;
+          const msg = `Загрузка из Excel:\n` +
+            `• Договоры: ${contracts.length} (обновится ${upd}, новых ${contracts.length - upd})\n` +
+            `• Учёт: ${acc ? acc.length + ' записей' : 'листа нет'}\n` +
+            `• Взяли/Положили: ${taken ? taken.length + ' строк' : 'листа нет'}\n` +
+            `• Вложения владельца: ${invest ? invest.length + ' мес.' : 'листа нет'}\n\n` +
+            `Записи, ранее загруженные из Excel, заменятся новыми. То, что вы добавили на сайте вручную, и фото паспортов останутся.` +
+            (problems.length ? `\n\nЗамечания (${problems.length}):\n` + problems.slice(0, 6).join('\n') : '') + `\n\nПродолжить?`;
           if (!confirm(msg)) return;
           saveState();
+
           contracts.forEach(c => {
             const idx = byNum.get(c.contractNum);
-            if (idx !== undefined) {
-              const old = allContracts[idx];
-              allContracts[idx] = { ...old, ...c, id: old.id };
-            } else {
-              allContracts.push({ id: 'xl_' + c.contractNum, ...c });
-            }
+            if (idx !== undefined) { const old = allContracts[idx]; allContracts[idx] = { ...old, ...c, id: old.id }; }
+            else allContracts.push({ id: 'xl_' + c.contractNum, ...c });
           });
           allContracts.sort((a, b) => (a.contractNum || 0) - (b.contractNum || 0));
+
+          if (acc) allAccounting = allAccounting.filter(x => !String(x.id).startsWith('xl_acc_')).concat(acc);
+          if (taken) allTaken = allTaken.filter(x => !String(x.id).startsWith('xl_taken_')).concat(taken);
+
+          if (invest && invest.length) {
+            const owner = initInvestors.find(i => i.isOwner);
+            if (owner) {
+              invest.forEach(m => {
+                const rep = getMonthlyReport(m.year, m.month);
+                const en = rep.entries[owner.id];
+                en.invested = m.invested; en.dividends = m.dividends; en.withdrawn = m.withdrawn;
+              });
+              try { if (typeof recalculateInit === 'function') recalculateInit(); } catch (err) { console.warn('recalculateInit', err); }
+            }
+          }
           saveToStorage();
-          alert(`Готово: загружено ${contracts.length} договоров.`);
+          populateAccountingAccountFilter();
+          applyAccountingFilters();
+          alert('Готово. Данные из Excel загружены.');
         } catch (err) { alert('Ошибка при чтении Excel: ' + err.message); }
       };
       reader.readAsArrayBuffer(file);
