@@ -64,7 +64,14 @@ dialog::backdrop{background:rgba(8,20,14,.55)}.dh{display:flex;justify-content:s
  <button class="nav" data-v="dash">Панель</button>
  <button class="nav" data-v="list">Договоры</button>
  <button class="nav" data-v="today">Сегодня <span class="cnt" id="cToday">0</span></button>
- <button class="nav" data-v="stores">Магазины</button>
+ <button class="nav" data-v="d3v">За 3 дня</button>
+ <button class="nav" data-v="ndv">Неплательщики</button>
+ <button class="nav" data-v="nvv">Выезд</button>
+ <button class="nav" data-v="kassa">Касса и учёт</button>
+ <button class="nav" data-v="ana">Аналитика</button>
+ <button class="nav" data-v="adm">Админ</button>
+ <button class="nav" data-v="inv">Инвесторы</button>
+ <button class="nav" data-v="prt">Распечатка</button>
  <button class="nav" data-v="set">Настройки</button>
  <div class="side-foot">Данные хранятся в этом браузере</div>
 </aside>
@@ -78,7 +85,7 @@ dialog::backdrop{background:rgba(8,20,14,.55)}.dh{display:flex;justify-content:s
 <script>
 const KEY='yusra_v1',$=s=>document.querySelector(s);
 let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-db=db&&db.c?db:{c:[],s:{thr:1000}};
+db=db&&db.c?db:{c:[],s:{thr:1000}};const norm=()=>{db.led=db.led||[];db.exp=db.exp||[];db.inv=db.inv||[]};norm();
 let view='dash',q='',flt='all';
 const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
 const esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -118,8 +125,8 @@ function render(){
  const A=all();$('#cToday').textContent=A.filter(a=>a.x.ds||a.x.d3||a.x.nd).length;
  document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('on',b.dataset.v==view));
  const el=$('#main');
- if(!db.c.length&&view!='set'){el.innerHTML=`<div class="card empty"><h1>Добро пожаловать в YUSRA</h1><p>Здесь пока нет договоров. Добавьте первый договор, загрузите вашу таблицу Excel или откройте демо-данные, чтобы посмотреть, как всё работает.</p><button class="btn p" onclick="editC()">Добавить договор</button> <button class="btn" onclick="$('#xf').click()">Загрузить из Excel</button> <button class="btn" onclick="demo()">Демо-данные</button></div>`;return}
- ({dash,list,today,stores,set})[view](el,A)}
+ if(!db.c.length&&!['set','kassa','adm','inv'].includes(view)){el.innerHTML=`<div class="card empty"><h1>Добро пожаловать в YUSRA</h1><p>Здесь пока нет договоров. Добавьте первый договор, загрузите вашу таблицу Excel или откройте демо-данные, чтобы посмотреть, как всё работает.</p><button class="btn p" onclick="editC()">Добавить договор</button> <button class="btn" onclick="$('#xf').click()">Загрузить из Excel</button> <button class="btn" onclick="demo()">Демо-данные</button></div>`;return}
+ ({dash,list,today,d3v,ndv,nvv,kassa,ana,adm,inv,prt,set})[view](el,A)}
 function dash(el,A){
  const o=A.filter(a=>a.x.open),sum=f=>o.reduce((s,a)=>s+f(a),0);
  const months=[...Array(6)].map((_,i)=>{const d=addM(now(),i-5);return{k:d.getFullYear()+'-'+d.getMonth(),l:d.toLocaleString('ru',{month:'short'}),v:0}});
@@ -146,10 +153,10 @@ function list(el,A){
  ${r.slice(0,300).map(a=>`<tr class="cl" onclick="openC(${a.c.id})"><td>Д${a.c.id}</td><td>${esc(a.c.name)}</td><td>${esc(a.c.product)}</td><td>${esc(a.c.store)}</td><td class="num">${M(a.x.bal)}</td><td class="num">${a.x.od?`<b style="color:var(--red)">${M(a.x.od)}</b>`:'—'}</td><td>${a.x.open?F(a.x.next):'—'}</td><td>${badges(a.x)}</td></tr>`).join('')||'<tr><td colspan="8" class="sub">Ничего не найдено. Измените поиск или фильтр.</td></tr>'}</tbody></table></div>${r.length>300?'<p class="sub">Показаны первые 300. Уточните поиск.</p>':''}`;
  $('#q').oninput=e=>{q=e.target.value.toLowerCase();const p=e.target.selectionStart;list(el,A);const n=$('#q');n.focus();n.setSelectionRange(p,p)};
  $('#fl').onchange=e=>{flt=e.target.value;render()}}
-function today(el,A){
- const g=[['ds','Платят сегодня (ДС)'],['d3','Платёж через 3 дня (Дз3)'],['nd','Неплательщики (НД)'],['nv','Нужен выезд (НВ)']];
- el.innerHTML=`<h1>Сегодня</h1><p class="sub">Кому напомнить и к кому ехать. Кнопка WhatsApp открывает готовое сообщение.</p>`+g.map(([k,t])=>{const r=A.filter(a=>a.x[k]);
- return`<div class="grp"><h2>${t} <span>${r.length}</span></h2>${r.length?`<div class="tw"><table class="tbl-s"><tbody>${r.map(a=>`<tr><td class="cl" onclick="openC(${a.c.id})" style="cursor:pointer">Д${a.c.id} · ${esc(a.c.name)}</td><td>${esc(a.c.phone)}</td><td class="num">${k=='nd'||k=='nv'?'долг '+M(a.x.od):M(a.c.monthly)}</td><td class="num"><a class="btn s" target="_blank" rel="noopener" href="${waLink(a.c,a.x)}">WhatsApp</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Никого.</p>'}</div>`}).join('')}
+function today(el,A,only='ds'){
+ const g=[['ds','Платят сегодня (ДС)'],['d3','Платёж через 3 дня (Дз3)'],['nd','Неплательщики (НД)'],['nv','Нужен выезд (НВ)']].filter(a=>a[0]==only);
+ el.innerHTML=`<h1>${g[0][1]}</h1><p class="sub">Кнопка WhatsApp открывает готовое сообщение.</p>`+g.map(([k,t])=>{const r=A.filter(a=>a.x[k]);
+ return`<div class="grp"><h2>${t} <span>${r.length}</span></h2>${r.length?`<div class="tw"><table class="tbl-s"><tbody>${r.map(a=>`<tr><td class="cl" onclick="openC(${a.c.id})" style="cursor:pointer">Д${a.c.id} · ${esc(a.c.name)}</td><td>${esc(a.c.phone)}</td><td>${esc(a.c.addr)}</td><td>${esc(a.c.gname)} ${esc(a.c.gphone)}</td><td class="num">${k=='nd'||k=='nv'?'долг '+M(a.x.od):M(a.c.monthly)}</td><td class="num"><a class="btn s" target="_blank" rel="noopener" href="${waLink(a.c,a.x)}">WhatsApp</a></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Никого.</p>'}</div>`}).join('')}
 function stores(el,A){
  const m={};A.forEach(a=>{const k=a.c.store||'Без магазина';const s=m[k]=m[k]||{n:0,o:0,cost:0,price:0,bal:0,od:0};s.n++;s.o+=a.x.open?1:0;s.cost+=a.c.cost;s.price+=a.c.price;s.bal+=a.x.bal;s.od+=a.x.od});
  el.innerHTML=`<h1>Магазины</h1><p class="sub">Сколько договоров и денег по каждому партнёру</p><div class="tw"><table><thead><tr><th>Магазин</th><th class="num">Договоров</th><th class="num">Активных</th><th class="num">Закупка</th><th class="num">Рассрочка</th><th class="num">Остаток</th><th class="num">Просрочка</th></tr></thead><tbody>
@@ -160,7 +167,53 @@ function set(el){
  <h2>Данные</h2><div class="row"><button class="btn" onclick="$('#xf').click()">Импорт из Excel</button><button class="btn" onclick="expJ()">Скачать копию (JSON)</button><button class="btn" onclick="$('#jf').click()">Восстановить из копии</button><button class="btn r" onclick="if(confirm('Удалить все договоры из этого браузера?')){db.c=[];save();render()}">Очистить всё</button></div>
  <p class="sub" style="margin-top:14px">Импорт читает лист «Договоры» вашего файла: ФИО, даты, взносы, срок, цены, товар, магазин, телефоны. Паспортные данные и адреса не переносятся. Данные хранятся только в этом браузере: делайте копию JSON регулярно.</p></div>`}
 
+/* ===== Касса, аналитика, админ, инвесторы ===== */
+let im='';
+const mk=d=>d?d.slice(0,7):'',ML=k=>{const[y,m]=k.split('-');return new Date(y,m-1,1).toLocaleString('ru',{month:'long',year:'numeric'})},sb=(a,f)=>a.reduce((s,x)=>s+f(x),0),gv=k=>$('#'+k).value;
+const fi=(id,ph,ty='text',v='')=>`<input id="${id}" type="${ty}" placeholder="${ph}" aria-label="${ph}" value="${v}">`;
+const TB=(h,r,n)=>`<div class="tw"><table class="tbl-s"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')||`<tr><td colspan="${h.length}" class="sub">${n||'Записей нет.'}</td></tr>`}</tbody></table></div>`;
+const rm=(k,i)=>{if(confirm('Удалить запись?')){db[k].splice(i,1);save();render()}},xb=(k,i)=>`<button class="btn s r" onclick="rm('${k}',${i})" aria-label="Удалить">×</button>`;
+const d3v=(e,A)=>today(e,A,'d3'),ndv=(e,A)=>today(e,A,'nd'),nvv=(e,A)=>today(e,A,'nv');
+const prt=el=>{el.innerHTML=`<h1>Распечатка</h1><p class="sub">Введите номер договора — откроется бланк для печати</p><div class="row" style="max-width:420px">${fi('pn','№ договора','number')}<button class="btn p" onclick="const c=db.c.find(c=>c.id==gv('pn'));c?printC(c.id):toast('Договор не найден')">Печатать</button></div>`};
+function kassa(el){
+ const cs={},t=now();db.led.forEach(l=>{const s=cs[l.cash||'Без кассы']=cs[l.cash||'Без кассы']||{i:0,o:0,i3:0,o3:0,n:0};s.i+=l.inc;s.o+=l.exp;const d=P(l.d);if(d&&(t-d)/864e5<=30){s.i3+=l.inc;s.o3+=l.exp;if(l.t=='П')s.n++}});
+ const L=db.led.map((l,i)=>[l,i]).sort((a,b)=>a[0].d<b[0].d?1:-1).slice(0,150),ty={П:'Перевод',В:'Взяли',Пл:'Положили'};
+ el.innerHTML=`<h1>Касса и учёт</h1><p class="sub">Остатки по кассам и журнал операций</p><div class="kpis"><div class="kpi k1"><small>Всего в кассах</small><b>${M(sb(Object.values(cs),s=>s.i-s.o))}</b></div><div class="kpi"><small>Взяли</small><b>${M(sb(db.led.filter(l=>l.t=='В'),l=>l.exp))}</b></div><div class="kpi"><small>Положили</small><b>${M(sb(db.led.filter(l=>l.t=='Пл'),l=>l.inc))}</b></div></div>
+ ${TB(['Касса','Остаток','Приход за 30 дн.','Расход за 30 дн.','Переводов'],Object.entries(cs).map(([k,s])=>`<tr><td>${esc(k)}</td><td><b>${M(s.i-s.o)}</b></td><td>${M(s.i3)}</td><td>${M(s.o3)}</td><td>${s.n}</td></tr>`),'Касс пока нет. Добавьте первую операцию.')}
+ <h2 style="margin-top:22px">Новая операция</h2><datalist id="cl">${Object.keys(cs).map(k=>`<option value="${esc(k)}">`).join('')}</datalist><div class="row">${fi('ld','Дата','date',I(now()))}${fi('li','Приход, ₽','number')}${fi('lo','Расход, ₽','number')}<input id="lc" list="cl" placeholder="Касса (С1…)" aria-label="Касса"><select id="lt" aria-label="Тип"><option value="">Обычная</option><option value="П">Перевод</option><option value="В">Взяли</option><option value="Пл">Положили</option></select>${fi('ls','Описание')}<button class="btn p" onclick="addL()">Записать</button></div>
+ <h2 style="margin-top:22px">Журнал</h2>${TB(['Дата','Касса','Приход','Расход','Тип','Описание',''],L.map(([l,i])=>`<tr><td>${F(P(l.d))}</td><td>${esc(l.cash)}</td><td>${l.inc?M(l.inc):''}</td><td>${l.exp?M(l.exp):''}</td><td>${ty[l.t]||''}</td><td>${esc(l.desc)}</td><td>${xb('led',i)}</td></tr>`))}`}
+function addL(){const i=+gv('li')||0,o=+gv('lo')||0;if(!gv('ld')||(!i&&!o))return toast('Укажите дату и сумму');db.led.push({d:gv('ld'),inc:i,exp:o,cash:gv('lc').trim(),t:gv('lt'),desc:gv('ls')});save();render();toast('Записано')}
+function ana(el,A){
+ const mo={},g=k=>mo[k]=mo[k]||{n:0,c:0,p:0,pr:0,i:0,e:0,r:0};
+ A.forEach(a=>{const s=g(mk(a.c.date));s.n++;s.c+=a.c.cost;s.p+=a.c.price;s.pr+=a.c.prepay;s.i+=a.c.price-a.c.cost-a.c.discount});
+ db.exp.forEach(e=>g(mk(e.d)).e+=e.a);db.c.forEach(c=>c.pays.forEach(p=>{if(p.d)g(mk(p.d)).r+=p.a}));
+ const ks=Object.keys(mo).filter(Boolean).sort().reverse(),T=sb(ks,k=>mo[k].i),E=sb(ks,k=>mo[k].e),C=sb(ks,k=>mo[k].c);
+ el.innerHTML=`<h1>Аналитика</h1><p class="sub">Доход, расходы и поступления по месяцам</p><div class="kpis"><div class="kpi k1"><small>Ожидаемый доход</small><b>${M(T)}</b></div><div class="kpi k3"><small>Расходы</small><b>${M(E)}</b></div><div class="kpi k2"><small>Доход после расходов</small><b>${M(T-E)}</b></div><div class="kpi"><small>Средняя наценка</small><b>${C?(T/C*100).toFixed(1):0}%</b></div></div>`+
+ TB(['Месяц','Договоров','Закупка','Рассрочка','Предоплаты','Ушло с кассы','Ожид. доход','Расходы','Итого','Наценка','Взносы получено'],ks.map(k=>{const s=mo[k];return`<tr><td>${ML(k)}</td><td>${s.n}</td><td>${M(s.c)}</td><td>${M(s.p)}</td><td>${M(s.pr)}</td><td>${M(s.c-s.pr)}</td><td>${M(s.i)}</td><td>${M(s.e)}</td><td><b>${M(s.i-s.e)}</b></td><td>${s.c?(s.i/s.c*100).toFixed(1)+'%':'—'}</td><td>${M(s.r)}</td></tr>`}));
+ const d=document.createElement('div');d.style.marginTop='26px';el.appendChild(d);stores(d,A)}
+function adm(el){
+ const L=db.exp.map((e,i)=>[e,i]).sort((a,b)=>a[0].d<b[0].d?1:-1).slice(0,150),ds=db.c.filter(c=>c.discount>0);
+ el.innerHTML=`<h1>Админ</h1><p class="sub">Расходы и скидки по договорам</p><div class="kpis"><div class="kpi k3"><small>Расходы всего</small><b>${M(sb(db.exp,e=>e.a))}</b></div><div class="kpi"><small>Скидок выдано</small><b>${M(sb(db.c,c=>c.discount))}</b></div></div>
+ <h2>Новый расход</h2><div class="row">${fi('ed','Дата','date',I(now()))}${fi('ea','Сумма, ₽','number')}<select id="ek" aria-label="Вид"><option>Общий</option><option>Партнёрам</option><option>Инвесторам</option></select>${fi('es','Описание')}<button class="btn p" onclick="addE()">Добавить</button></div><div style="height:12px"></div>
+ ${TB(['Дата','Сумма','Вид','Описание',''],L.map(([e,i])=>`<tr><td>${F(P(e.d))}</td><td>${M(e.a)}</td><td>${esc(e.k)}</td><td>${esc(e.s)}</td><td>${xb('exp',i)}</td></tr>`))}
+ <h2 style="margin-top:22px">Скидка по договору</h2><div class="row">${fi('dn','№ договора','number')}${fi('dv','Скидка, ₽','number')}<button class="btn p" onclick="setD()">Применить</button></div><div style="height:12px"></div>
+ ${TB(['№','Клиент','Скидка'],ds.map(c=>`<tr class="cl" onclick="openC(${c.id})"><td>Д${c.id}</td><td>${esc(c.name)}</td><td>${M(c.discount)}</td></tr>`),'Скидок нет.')}`}
+function addE(){const a=+gv('ea');if(!(a>0)||!gv('ed'))return toast('Укажите дату и сумму');db.exp.push({d:gv('ed'),a,k:gv('ek'),s:gv('es')});save();render()}
+function setD(){const c=db.c.find(c=>c.id==gv('dn'));if(!c)return toast('Договор не найден');c.discount=+gv('dv')||0;save();render();toast('Скидка применена')}
+function inv(el,A){
+ const ms=[...new Set([...db.c.map(c=>mk(c.date)),...db.exp.map(e=>mk(e.d))].filter(Boolean))].sort().reverse(),m=ms.includes(im)?im:ms[0];
+ const pr=m?sb(A.filter(a=>mk(a.c.date)==m),a=>a.c.price-a.c.cost-a.c.discount)-sb(db.exp.filter(e=>mk(e.d)==m),e=>e.a):0;
+ const R=db.inv.map((v,i)=>{const s=t=>sb(v.tx.filter(x=>x.t==t),x=>x.a);return{v,i,f:s('в'),dv:s('д'),re:s('р'),sn:s('с'),cap:s('в')-s('с')+s('р')}}),tc=sb(R,r=>r.cap)||1;
+ const TX=db.inv.flatMap((v,i)=>v.tx.map((x,j)=>({v,i,j,x}))).sort((a,b)=>a.x.d<b.x.d?1:-1).slice(0,40),tn={в:'Вложил',д:'Дивиденды',р:'Реинвестиция',с:'Снял'};
+ el.innerHTML=`<h1>Инвесторы</h1><p class="sub">Капитал, доли и прибыль за месяц. Прибыль месяца = ожидаемый доход по договорам месяца − расходы.</p><div class="bar"><select onchange="im=this.value;render()" aria-label="Месяц">${ms.map(k=>`<option value="${k}"${k==m?' selected':''}>${ML(k)}</option>`).join('')}</select><b>Прибыль: ${M(pr)}</b></div>
+ ${TB(['Инвестор','% от прибыли','Вложил','Дивиденды','Реинвест.','Снял','Капитал','Доля','По долям','К выплате',''],R.map(r=>{const sh=r.cap/tc,pd=pr*sh;return`<tr><td>${esc(r.v.name)}</td><td>${(r.v.pct*100).toFixed(0)}%</td><td>${M(r.f)}</td><td>${M(r.dv)}</td><td>${M(r.re)}</td><td>${M(r.sn)}</td><td><b>${M(r.cap)}</b></td><td>${(sh*100).toFixed(1)}%</td><td>${M(pd)}</td><td><b>${M(pd*r.v.pct)}</b></td><td>${xb('inv',r.i)}</td></tr>`}),'Инвесторов пока нет. Добавьте первого ниже.')}
+ <h2 style="margin-top:22px">Новый инвестор</h2><div class="row">${fi('in','Имя')}${fi('ip','% от прибыли','number','40')}<button class="btn p" onclick="addI()">Добавить</button></div>
+ ${db.inv.length?`<h2 style="margin-top:22px">Движение средств</h2><div class="row"><select id="ti" aria-label="Инвестор">${db.inv.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('')}</select><select id="tt" aria-label="Тип"><option value="в">Вложил</option><option value="д">Дивиденды</option><option value="р">Реинвестиция</option><option value="с">Снял с вклада</option></select>${fi('td','Дата','date',I(now()))}${fi('ta','Сумма, ₽','number')}<button class="btn p" onclick="addT()">Записать</button></div><div style="height:12px"></div>${TB(['Дата','Инвестор','Тип','Сумма',''],TX.map(o=>`<tr><td>${F(P(o.x.d))}</td><td>${esc(o.v.name)}</td><td>${tn[o.x.t]}</td><td>${M(o.x.a)}</td><td><button class="btn s r" onclick="if(confirm('Удалить запись?')){db.inv[${o.i}].tx.splice(${o.j},1);save();render()}" aria-label="Удалить">×</button></td></tr>`))}`:''}`}
+function addI(){const n=gv('in').trim();if(!n)return toast('Укажите имя');db.inv.push({name:n,pct:(+gv('ip')||0)/100,tx:[]});save();render()}
+function addT(){const a=+gv('ta');if(!(a>0)||!gv('td'))return toast('Укажите дату и сумму');db.inv[+gv('ti')].tx.push({d:gv('td'),t:gv('tt'),a});save();render()}
+
 /* ===== Карточка договора ===== */
+
 function openC(id){
  const c=db.c.find(c=>c.id==id);if(!c)return;const x=calc(c),mo=c.monthly||1;
  let cum=0;const rows=x.dates.map((d,i)=>{const due=(i+1)*mo,okp=x.paid>=due-0.5,od=!okp&&d<now(),st=okp?'<span class="b ok">Оплачен</span>':od?'<span class="b nv">Просрочен</span>':(i==x.past&&x.open?'<span class="b d3">Ближайший</span>':'<span class="b cl">Ожидается</span>');return{d,okp,od,h:i==x.past&&!okp&&!od,html:`<tr><td>${i+1}</td><td>${F(d)}</td><td class="num">${M(mo)}</td><td>${st}</td></tr>`}});
@@ -170,20 +223,20 @@ function openC(id){
  <div class="meta"><div><span>Телефон:</span> ${esc(c.phone)||'—'}</div><div><span>Поручитель:</span> ${esc(c.gname)||'—'} ${esc(c.gphone)}</div><div><span>Товар:</span> ${esc(c.product)||'—'}</div><div><span>Магазин:</span> ${esc(c.store)||'—'}</div><div><span>Менеджер:</span> ${esc(c.manager)||'—'}</div><div><span>Дата покупки:</span> ${F(P(c.date))}</div><div><span>Закупка:</span> ${M(c.cost)} (наценка ${(x.markup*100).toFixed(1)}%)</div><div><span>Предоплата:</span> ${M(c.prepay)} · <span>Скидка:</span> ${M(c.discount)}</div></div>
  <div class="grid2" style="gap:18px"><div><h2>График</h2><div class="tw"><table class="tbl-s"><thead><tr><th>№</th><th>Дата</th><th class="num">Сумма</th><th>Статус</th></tr></thead><tbody>${rows.map(r=>r.html).join('')}</tbody></table></div></div>
  <div><h2>Платежи</h2>${c.pays.length?`<div class="tw"><table class="tbl-s"><tbody>${c.pays.map((p,i)=>`<tr><td>${F(P(p.d))}</td><td class="num">${M(p.a)}</td><td class="num"><button class="btn s r" onclick="delP(${c.id},${i})" aria-label="Удалить платёж">×</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="sub">Платежей пока нет.</p>'}
- ${x.open?`<div class="row"><input type="date" id="pd" value="${I(now())}"><input type="number" id="pa" min="1" placeholder="Сумма, ₽" value="${Math.min(mo,x.bal)}"><button class="btn p" onclick="addP(${c.id})">Внести платёж</button></div>`:'<p class="hint">Договор полностью оплачен.</p>'}</div></div></div>
+ ${x.open?`<div class="row"><input type="date" id="pd" value="${I(now())}"><input type="number" id="pa" min="1" placeholder="Сумма, ₽" value="${Math.min(mo,x.bal)}"><input id="pc" list="cl" placeholder="Касса (С1…)" aria-label="Касса"><datalist id="cl">${[...new Set(db.led.map(l=>l.cash).filter(Boolean))].map(k=>`<option value="${esc(k)}">`).join('')}</datalist><button class="btn p" onclick="addP(${c.id})">Внести платёж</button></div>`:'<p class="hint">Договор полностью оплачен.</p>'}</div></div></div>
  <div class="foot">${x.open&&c.phone?`<a class="btn" target="_blank" rel="noopener" href="${waLink(c,x)}">Напомнить в WhatsApp</a>`:''}<button class="btn" onclick="printC(${c.id})">Печать договора</button><button class="btn" onclick="editC(${c.id})">Изменить</button><button class="btn r" onclick="delC(${c.id})">Удалить</button></div>`;
  if(!dlg.open)dlg.showModal()}
 const dlg=$('#dlg');
-function addP(id){const c=db.c.find(c=>c.id==id),a=+$('#pa').value,d=$('#pd').value;if(!(a>0)||!d)return toast('Укажите дату и сумму');c.pays.push({d,a});c.pays.sort((x,y)=>x.d<y.d?-1:1);save();openC(id);render();toast('Платёж внесён')}
+function addP(id){const c=db.c.find(c=>c.id==id),a=+$('#pa').value,d=$('#pd').value;if(!(a>0)||!d)return toast('Укажите дату и сумму');c.pays.push({d,a});const k=$('#pc').value.trim();if(k)db.led.push({d,inc:a,exp:0,cash:k,t:'',desc:'Д'+c.id+' '+c.name});c.pays.sort((x,y)=>x.d<y.d?-1:1);save();openC(id);render();toast('Платёж внесён')}
 function delP(id,i){if(!confirm('Удалить этот платёж?'))return;db.c.find(c=>c.id==id).pays.splice(i,1);save();openC(id);render()}
 function delC(id){if(!confirm('Удалить договор Д'+id+'?'))return;db.c=db.c.filter(c=>c.id!=id);save();dlg.close();render()}
 
 /* ===== Форма договора ===== */
 function editC(id){
- const c=db.c.find(c=>c.id==id)||{id:Math.max(0,...db.c.map(c=>c.id))+1,name:'',phone:'',gname:'',gphone:'',product:'',store:'',manager:'',date:I(now()),first:'',cost:0,price:0,prepay:0,term:4,monthly:0,discount:0,pays:[],_n:1};
+ const c=db.c.find(c=>c.id==id)||{id:Math.max(0,...db.c.map(c=>c.id))+1,name:'',phone:'',addr:'',gname:'',gphone:'',product:'',store:'',manager:'',date:I(now()),first:'',cost:0,price:0,prepay:0,term:4,monthly:0,discount:0,pays:[],_n:1};
  const t=(l,k,ty='text',ex='')=>`<label>${l}<input id="f_${k}" type="${ty}" value="${esc(c[k])}" ${ex}></label>`;
  dlg.innerHTML=`<div class="dh"><h2>${c._n?'Новый договор':'Договор Д'+c.id}</h2><button class="x" onclick="dlg.close()" aria-label="Закрыть">×</button></div><div class="db"><div class="fg">
- ${t('ФИО клиента','name','text','required')}${t('Телефон','phone','tel')}${t('ФИО поручителя','gname')}${t('Телефон поручителя','gphone','tel')}${t('Товар','product')}${t('Магазин','store')}${t('Менеджер','manager')}
+ ${t('ФИО клиента','name','text','required')}${t('Телефон','phone','tel')}${t('Адрес','addr')}${t('ФИО поручителя','gname')}${t('Телефон поручителя','gphone','tel')}${t('Товар','product')}${t('Магазин','store')}${t('Менеджер','manager')}
  ${t('Дата покупки','date','date')}${t('Дата 1-й оплаты (если отличается)','first','date')}${t('Закупка (себестоимость), ₽','cost','number','min=0')}${t('Цена в рассрочку, ₽','price','number','min=0')}${t('Предоплата, ₽','prepay','number','min=0')}${t('Срок, мес.','term','number','min=1 max=36')}${t('Месячный платёж, ₽','monthly','number','min=0')}${t('Скидка, ₽','discount','number','min=0')}</div>
  <div class="hint" id="calcH"></div></div><div class="foot"><button class="btn" onclick="dlg.close()">Отмена</button><button class="btn p" onclick="saveC(${c.id},${c._n?1:0})">Сохранить</button></div>`;
  const g=k=>+$('#f_'+k).value||0,upd=()=>{const pr=g('price'),co=g('cost');$('#calcH').innerHTML=`Наценка: <b>${co?((pr-co)/co*100).toFixed(1):0}%</b> (${M(pr-co)}). К оплате по графику: <b>${M(Math.max(0,pr-g('prepay')-g('discount')))}</b>. ${g('monthly')*g('term')!=pr-g('prepay')?'Месячный платёж × срок не совпадает с остатком после предоплаты.':''}`};
@@ -192,7 +245,7 @@ function editC(id){
 function saveC(id,isNew){
  const g=k=>$('#f_'+k).value,n=k=>+g(k)||0;if(!g('name').trim())return toast('Укажите ФИО клиента');if(n('term')<1)return toast('Срок — минимум 1 месяц');
  const old=db.c.find(c=>c.id==id)||{pays:[]};
- const c={id,name:g('name').trim(),phone:g('phone'),gname:g('gname'),gphone:g('gphone'),product:g('product'),store:g('store').trim(),manager:g('manager'),date:g('date'),first:g('first'),cost:n('cost'),price:n('price'),prepay:n('prepay'),term:n('term'),monthly:n('monthly'),discount:n('discount'),pays:old.pays};
+ const c={id,name:g('name').trim(),phone:g('phone'),addr:g('addr'),gname:g('gname'),gphone:g('gphone'),product:g('product'),store:g('store').trim(),manager:g('manager'),date:g('date'),first:g('first'),cost:n('cost'),price:n('price'),prepay:n('prepay'),term:n('term'),monthly:n('monthly'),discount:n('discount'),pays:old.pays};
  if(isNew)db.c.push(c);else db.c[db.c.findIndex(x=>x.id==id)]=c;save();render();openC(id);toast('Сохранено')}
 
 /* ===== Печать договора ===== */
@@ -200,7 +253,7 @@ function printC(id){
  const c=db.c.find(c=>c.id==id),x=calc(c),w=window.open('','_blank');if(!w)return toast('Разрешите всплывающие окна');
  w.document.write(`<!doctype html><meta charset="utf-8"><title>Договор Д${c.id}</title><style>body{font:14px/1.5 Georgia,serif;max-width:720px;margin:30px auto;padding:0 20px}h1{font-size:17px;text-align:center}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #333;padding:5px 8px;text-align:left}.s{display:flex;justify-content:space-between;margin-top:50px}</style>
  <h1>ДОГОВОР КУПЛИ-ПРОДАЖИ ТОВАРА В РАССРОЧКУ № Д${c.id}</h1><p>Чеченская Республика · Дата: ${F(P(c.date))}</p>
- <p><b>Продавец:</b> Компания «YUSRA». <b>Покупатель:</b> ${esc(c.name)}, тел. ${esc(c.phone)}. <b>Поручитель:</b> ${esc(c.gname)||'—'}, тел. ${esc(c.gphone)}.</p>
+ <p><b>Продавец:</b> Компания «YUSRA». <b>Покупатель:</b> ${esc(c.name)}, ${esc(c.addr)}, тел. ${esc(c.phone)}. <b>Поручитель:</b> ${esc(c.gname)||'—'}, тел. ${esc(c.gphone)}.</p>
  <p>1. Продавец передаёт, а Покупатель принимает товар: <b>${esc(c.product)}</b>.</p>
  <p>2. Цена товара в рассрочку: <b>${M(c.price)}</b>, фиксированная и не изменяется после подписания. Проценты и штрафы за пользование рассрочкой не начисляются. Предоплата: ${M(c.prepay)}. Остаток: ${M(c.price-c.prepay)}.</p>
  <p>3. Покупатель вносит ${M(c.monthly)} ежемесячно в течение ${c.term} мес. по графику:</p>
@@ -210,17 +263,21 @@ function printC(id){
 
 /* ===== Данные ===== */
 function expJ(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='yusra-backup-'+I(now())+'.json';a.click()}
-$('#jf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.c)throw 0;if(!confirm('Заменить текущие данные копией ('+d.c.length+' договоров)?'))return;db=d;save();render();toast('Данные восстановлены')}catch(_){toast('Файл не похож на копию YUSRA')}});e.target.value=''};
+$('#jf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.c)throw 0;if(!confirm('Заменить текущие данные копией ('+d.c.length+' договоров)?'))return;db=d;norm();save();render();toast('Данные восстановлены')}catch(_){toast('Файл не похож на копию YUSRA')}});e.target.value=''};
 $('#xf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!window.XLSX)return toast('Библиотека Excel не загрузилась. Проверьте интернет');
  const rd=new FileReader();rd.onload=()=>{try{
   const wb=XLSX.read(rd.result,{type:'array',cellDates:true}),ws=wb.Sheets['Договоры']||wb.Sheets[wb.SheetNames[0]],R=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
-  const dt=v=>v instanceof Date?I(new Date(v.getTime()+432e5)):'',n=v=>+v||0,out=[];
+  const dt=v=>v instanceof Date?I(new Date(v.getTime()+432e5)):'',n=v=>+v||0,out=[],led=[],exp=[];
   R.slice(2).forEach((r,i)=>{if(!String(r[1]).trim())return;const pays=[];
    for(let k=0;k<15;k++){const a=n(r[20+2*k]);if(a>0)pays.push({d:dt(r[21+2*k]),a})}
-   out.push({id:n(r[0])||i+1,name:String(r[1]).trim(),date:dt(r[2]),first:dt(r[3]),monthly:n(r[18]),term:n(r[54])||1,cost:n(r[55]),price:n(r[56]),prepay:n(r[57]),manager:String(r[60]||''),product:String(r[61]||''),store:String(r[62]||'').trim(),phone:String(r[65]||''),gname:String(r[71]||'').trim(),gphone:String(r[73]||''),discount:0,pays})});
+   out.push({_r:i+2,id:n(r[0])||i+1,name:String(r[1]).trim(),date:dt(r[2]),first:dt(r[3]),monthly:n(r[18]),term:n(r[54])||1,cost:n(r[55]),price:n(r[56]),prepay:n(r[57]),manager:String(r[60]||''),product:String(r[61]||''),store:String(r[62]||'').trim(),phone:String(r[65]||''),addr:String(r[70]||''),gname:String(r[71]||'').trim(),gphone:String(r[73]||''),discount:0,pays})});
+  const U=wb.Sheets['Учет'],AD=wb.Sheets['Админ']?XLSX.utils.sheet_to_json(wb.Sheets['Админ'],{header:1,defval:''}):[];
+  if(U)XLSX.utils.sheet_to_json(U,{header:1,defval:''}).slice(4).forEach(r=>{const d=dt(r[1]);if(d&&(n(r[2])||n(r[3])))led.push({d,inc:n(r[2]),exp:n(r[3]),desc:String(r[4]),cash:String(r[5]),t:r[6]=='П'?'П':''})});
+  AD.slice(2).forEach(r=>{const a=n(r[8]),d=dt(r[9]),p=n(r[11]),d2=dt(r[12]);if(a&&d)exp.push({d,a,k:'Общий',s:String(r[10])});if(p&&d2)exp.push({d:d2,a:p,k:'Партнёрам',s:String(r[13])})});
+  out.forEach(o=>{o.discount=n((AD[o._r]||[])[6]);delete o._r});
   if(!out.length)return toast('Договоры не найдены. Нужен лист «Договоры»');
   if(db.c.length&&!confirm('Заменить текущие договоры ('+db.c.length+') данными из файла ('+out.length+')?'))return;
-  db.c=out;save();view='dash';render();toast('Импортировано договоров: '+out.length)}catch(err){toast('Не удалось прочитать файл')}};rd.readAsArrayBuffer(f)};
+  db.c=out;if(led.length)db.led=led;if(exp.length)db.exp=exp;save();view='dash';render();toast('Импортировано договоров: '+out.length)}catch(err){toast('Не удалось прочитать файл')}};rd.readAsArrayBuffer(f)};
 function demo(){const t=now(),d=(m)=>I(addM(t,m)),mk=(id,name,prod,store,m,cost,price,pre,term,pays)=>({id,name,phone:'89280000'+String(100+id),gname:'Поручитель '+id,gphone:'',product:prod,store,manager:'Менеджер',date:d(m),first:'',cost,price,prepay:pre,term,monthly:Math.round((price-pre)/term),discount:0,pays:pays.map(([mm,a])=>({d:d(mm),a}))});
  db.c=[mk(1,'Демо Клиент А','Телевизор','Магазин 1',-3,20000,27000,0,4,[[-2,6750],[-1,6750]]),mk(2,'Демо Клиент Б','Холодильник','Магазин 2',-5,30000,40500,5000,5,[[-4,7100]]),mk(3,'Демо Клиент В','Стиральная машина','Магазин 1',-1,15000,19500,0,3,[]),mk(4,'Демо Клиент Г','Ноутбук','Магазин 3',-4,38000,51300,0,4,[[-3,12825],[-2,12825],[-1,12825],[0,12825]])];
  save();render();toast('Загружены демо-данные')}
